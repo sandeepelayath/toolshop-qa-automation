@@ -39,7 +39,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 |---|---|---|
 | `allure-report` | Always (when results exist) | Static Allure HTML report |
 | `allure-results` | Always | Raw Allure result JSON/attachments |
-| `test-artifacts` | On failure | Playwright traces, screenshots, videos, `pytest.log`, `junit.xml`, `app-container.log` |
+| `test-artifacts` | On failure | Playwright traces, screenshots, videos (under `playwright/`), `pytest.log`, `junit.xml`, `app-container.log` (containers + Laravel log) |
 
 ## Local equivalent
 
@@ -55,12 +55,39 @@ mkdir -p test-results/playwright
 ./scripts/dump_logs.sh test-results/app-container.log
 ```
 
+## Verified runs
+
+| Run | Result | Link |
+|---|---|---|
+| PR #5 (`milestone/a5-ci`) | **success** — 32 passed | https://github.com/sandeepelayath/toolshop-qa-automation/actions/runs/53127342108 |
+| Closed PR #6 (`test/a5-failing-proof`, deliberately failing UI assertion) | **failure** — 1 failed, 31 passed | https://github.com/sandeepelayath/toolshop-qa-automation/actions/runs/53127983135 |
+
 ## Failing-branch proof (done criterion)
 
-The workflow was verified red on a temporary branch/PR containing a deliberately
-failing assertion; see the A5 PR discussion and the closed PR for the failing run
-link. Failure artifacts included the Playwright trace/screenshot/video and container
-logs.
+A temporary branch/PR (#6, closed without merging) flipped the expected login error
+message in `test_invalid_login_shows_error` to `WRONG MESSAGE`. CI turned red
+(`1 failed, 31 passed`) and uploaded:
+
+- `test-artifacts/pytest.log` and `test-artifacts/junit.xml`
+- `test-artifacts/app-container.log` (container status/logs + Laravel log)
+- `test-artifacts/playwright/.../trace.zip`, `test-failed-1.png`, `video.webm`
+- `allure-results` and `allure-report` (Allure report summary: 1 failed, 31 passed)
+
+The temporary branch was deleted and the failing PR closed unmerged.
+
+## Reliability notes
+
+An initial fresh-stack CI run (before the startup ordering fix) returned 500 from
+all database-backed API endpoints while migrations had reported success. No root
+cause was captured at the time (the Laravel log was not yet included in failure
+artifacts); subsequent runs passed. To make startup deterministic and diagnosable:
+
+- `scripts/start_app.sh` now starts only MariaDB and the API, migrates/seeds and
+  clears cache, then starts web/UI/cron so scheduler jobs cannot overlap seeding.
+- Readiness requires `/status`, the UI, and a DB-backed `/products?page=1` request.
+- Failure artifacts include the Laravel log (`scripts/dump_logs.sh`).
+- Playwright output is written to `test-results/playwright` so it cannot delete
+  `pytest.log` when it cleans its output directory.
 
 ## Not done in A5
 
