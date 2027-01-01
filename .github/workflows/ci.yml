@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      PST_APP_DIR: ${{ runner.temp }}/practice-software-testing
+      PST_APP_DIR: ${{ github.workspace }}/../practice-software-testing
 
     steps:
       - name: Checkout repository

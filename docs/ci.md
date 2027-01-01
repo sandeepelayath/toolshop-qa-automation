@@ -14,7 +14,8 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 2. Creates `.venv`, installs the pinned `requirements.txt`, and installs Chromium
    with `playwright install --with-deps chromium`.
 3. Clones and starts the app under test outside the repo using `scripts/start_app.sh`
-   (pinned commit; `PST_APP_DIR` is set to `${{ runner.temp }}/practice-software-testing`).
+   (pinned commit; `PST_APP_DIR` is set to `${{ github.workspace }}/../practice-software-testing`,
+   i.e. outside the checked-out repository).
 4. Runs the full API + DB + UI suite via `scripts/run_tests.sh` with:
    - `--alluredir=allure-results` (Allure raw results)
    - `--junitxml=test-results/junit.xml`
