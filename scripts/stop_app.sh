@@ -10,5 +10,6 @@ if [ ! -d "$APP_DIR" ]; then
   exit 0
 fi
 
+export DISABLE_LOGGING="${DISABLE_LOGGING:-false}"
 cd "$APP_DIR"
 docker compose -f docker-compose.prod.yml -f docker-compose.local.yml down

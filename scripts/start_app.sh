@@ -65,8 +65,10 @@ compose() {
   docker compose -f docker-compose.prod.yml -f docker-compose.local.yml "$@"
 }
 
-echo "==> Starting containers (pulling missing images, building local web/cron)"
-compose up -d --build --pull missing
+echo "==> Starting database and API containers"
+# Start only MariaDB and the API first so the cron scheduler cannot run
+# scheduled jobs while the database is being migrated and seeded.
+compose up -d --build --pull missing mariadb laravel-api
 
 echo "==> Waiting for MariaDB"
 db_ready=0
@@ -88,9 +90,14 @@ compose exec -T laravel-api php artisan migrate:fresh --seed >/dev/null
 echo "==> Clearing application cache"
 compose exec -T laravel-api php artisan cache:clear >/dev/null
 
+echo "==> Starting remaining containers (pulling missing images, building local web/cron)"
+compose up -d --build --pull missing
+
 echo "==> Waiting for API and UI"
 for _ in $(seq 1 90); do
-  if curl -fsS -m 3 "$API_URL/status" >/dev/null 2>&1 && curl -fsS -m 3 -o /dev/null "$UI_URL/"; then
+  if curl -fsS -m 3 "$API_URL/status" >/dev/null 2>&1 \
+    && curl -fsS -m 3 -o /dev/null "$UI_URL/" \
+    && curl -fsS -m 3 -o /dev/null "$API_URL/products?page=1"; then
     echo "App is ready:"
     echo "  UI:      $UI_URL"
     echo "  API:     $API_URL"

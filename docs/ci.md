@@ -15,7 +15,10 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
    with `playwright install --with-deps chromium`.
 3. Clones and starts the app under test outside the repo using `scripts/start_app.sh`
    (pinned commit; `PST_APP_DIR` is set to `${{ github.workspace }}/../practice-software-testing`,
-   i.e. outside the checked-out repository).
+   i.e. outside the checked-out repository). The script starts only MariaDB and
+   the API first, runs migrations/seeders and clears the cache, then starts the
+   web, UI and cron containers. Readiness requires `/status`, the UI and a
+   DB-backed `/products?page=1` request to succeed.
 4. Runs the full API + DB + UI suite via `scripts/run_tests.sh` with:
    - `--alluredir=allure-results` (Allure raw results)
    - `--junitxml=test-results/junit.xml`
@@ -41,11 +44,11 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 ## Local equivalent
 
 ```bash
-mkdir -p test-results
+mkdir -p test-results/playwright
 ./scripts/run_tests.sh \
   --alluredir=allure-results \
   --junitxml=test-results/junit.xml \
-  --output=test-results \
+  --output=test-results/playwright \
   --tracing=retain-on-failure \
   --screenshot=only-on-failure \
   --video=retain-on-failure

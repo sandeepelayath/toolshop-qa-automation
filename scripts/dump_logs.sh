@@ -17,6 +17,7 @@ if [ ! -d "$APP_DIR" ]; then
   exit 0
 fi
 
+export DISABLE_LOGGING="${DISABLE_LOGGING:-false}"
 cd "$APP_DIR"
 {
   echo "== docker compose ps =="
