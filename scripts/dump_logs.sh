@@ -22,6 +22,10 @@ cd "$APP_DIR"
   echo "== docker compose ps =="
   docker compose -f docker-compose.prod.yml -f docker-compose.local.yml ps 2>&1 || true
   echo
+  echo "== laravel log =="
+  docker compose -f docker-compose.prod.yml -f docker-compose.local.yml \
+    exec -T laravel-api sh -c 'tail -n 300 storage/logs/laravel.log 2>/dev/null || echo "(no laravel.log)"' 2>&1 || true
+  echo
   echo "== docker compose logs =="
   docker compose -f docker-compose.prod.yml -f docker-compose.local.yml logs --no-color 2>&1 || true
 } > "$OUT_FILE"

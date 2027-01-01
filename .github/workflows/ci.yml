@@ -43,11 +43,11 @@ jobs:
       - name: Run test suite
         run: |
           set -o pipefail
-          mkdir -p test-results
+          mkdir -p test-results/playwright
           ./scripts/run_tests.sh \
             --alluredir=allure-results \
             --junitxml=test-results/junit.xml \
-            --output=test-results \
+            --output=test-results/playwright \
             --tracing=retain-on-failure \
             --screenshot=only-on-failure \
             --video=retain-on-failure 2>&1 | tee test-results/pytest.log

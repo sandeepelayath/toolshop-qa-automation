@@ -19,11 +19,13 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 4. Runs the full API + DB + UI suite via `scripts/run_tests.sh` with:
    - `--alluredir=allure-results` (Allure raw results)
    - `--junitxml=test-results/junit.xml`
-   - `--output=test-results`
+   - `--output=test-results/playwright` (kept separate because Playwright cleans
+     its output directory at startup)
    - `--tracing=retain-on-failure --screenshot=only-on-failure --video=retain-on-failure`
    - stdout/stderr teed to `test-results/pytest.log`
-5. On test failure, dumps container status/logs to `test-results/app-container.log`
-   with `scripts/dump_logs.sh`, and uploads the `test-artifacts` artifact containing
+5. On test failure, dumps container status/logs plus the Laravel log to
+   `test-results/app-container.log` with `scripts/dump_logs.sh`, and uploads the
+   `test-artifacts` artifact containing
    traces (`trace.zip`), screenshots, videos, JUnit XML, pytest log and container logs.
 6. Always uploads `allure-results` and generates/uploads an `allure-report` artifact
    using Allure CLI `2.46.2` (Java 17 + Node 22) when results exist.
