@@ -19,7 +19,8 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
    the API first, runs migrations/seeders and clears the cache, then starts the
    web, UI and cron containers. Readiness requires `/status`, the UI and a
    DB-backed `/products?page=1` request to succeed.
-4. Runs the full API + DB + UI suite via `scripts/run_tests.sh` with:
+4. Runs the full API + DB + UI suite in parallel (`-n 4`, pytest-xdist) via
+   `scripts/run_tests.sh` with:
    - `--alluredir=allure-results` (Allure raw results)
    - `--junitxml=test-results/junit.xml`
    - `--output=test-results/playwright` (kept separate because Playwright cleans
@@ -46,6 +47,7 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 ```bash
 mkdir -p test-results/playwright
 ./scripts/run_tests.sh \
+  -n 4 \
   --alluredir=allure-results \
   --junitxml=test-results/junit.xml \
   --output=test-results/playwright \

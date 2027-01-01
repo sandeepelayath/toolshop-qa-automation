@@ -10,7 +10,8 @@ UI, API and database test framework for [Practice Software Testing](https://prac
 - **A2 — test plan (merged):** 32 prioritized cases across login, product search/filtering, cart and checkout — see [docs/test-plan.md](docs/test-plan.md).
 - **A3 — API and DB tests (merged):** 18 new API/DB tests (20 total with A1 smoke) covering login, search/filtering, cart and guest/authenticated checkout, including database persistence checks.
 - **A4 — UI tests (merged):** 11 new Playwright tests (12 total with A1 smoke) with page objects for login, search/filter/sort, cart and guest COD checkout; each proven able to fail — see [docs/ui-failure-proofs.md](docs/ui-failure-proofs.md).
-- **A5 — CI and Allure (PR open):** GitHub Actions workflow on pull requests and `main`; runs all 32 tests against the pinned app, uploads Allure results/report and failure artifacts (traces, screenshots, videos, pytest and container logs) — see [docs/ci.md](docs/ci.md).
+- **A5 — CI and Allure (merged):** GitHub Actions workflow on pull requests and `main`; runs all 32 tests against the pinned app, uploads Allure results/report and failure artifacts (traces, screenshots, videos, pytest and container logs) — see [docs/ci.md](docs/ci.md).
+- **A6 — parallel runs and flakiness checks (PR open):** CI runs the suite with 4 pytest-xdist workers; `scripts/flakiness.sh` runs the suite repeatedly and `scripts/worker_timings.sh` compares 1 vs 4 workers — see [docs/flakiness.md](docs/flakiness.md).
 
 ## Prerequisites
 
