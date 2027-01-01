@@ -12,7 +12,10 @@ class BasePage:
         self.page = page
 
     def goto(self, path: str = "/") -> None:
-        self.page.goto(f"{settings.UI_BASE_URL}{path}", wait_until="domcontentloaded")
+        # The Angular app bootstraps and fetches catalog data after the initial
+        # document load; waiting for network idle avoids interacting before the
+        # page's event handlers and data are ready.
+        self.page.goto(f"{settings.UI_BASE_URL}{path}", wait_until="networkidle")
 
     def test_id(self, value: str) -> Locator:
         """Locate by the application's data-test attribute."""

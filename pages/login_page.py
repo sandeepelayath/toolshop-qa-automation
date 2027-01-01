@@ -16,14 +16,25 @@ class LoginPage(BasePage):
         self.email_input = self.test_id("email")
         self.password_input = self.test_id("password")
         self.submit_button = self.test_id("login-submit")
+        self.error_message = self.test_id("login-error")
 
     def open(self) -> "LoginPage":
         self.goto("/auth/login")
         expect(self.login_form).to_be_visible()
         return self
 
-    def login(self, email: str, password: str) -> None:
+    def fill_credentials(self, email: str, password: str) -> None:
         self.email_input.fill(email)
         self.password_input.fill(password)
+
+    def submit(self) -> None:
         self.submit_button.click()
+
+    def attempt_login(self, email: str, password: str) -> None:
+        self.fill_credentials(email, password)
+        self.submit()
+
+    def login(self, email: str, password: str) -> None:
+        self.fill_credentials(email, password)
+        self.submit()
         expect(self.page).to_have_url(re.compile(r"/account$"))

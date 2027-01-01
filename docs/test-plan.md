@@ -118,8 +118,8 @@ Priorities: **15 × P1**, **16 × P2**, **1 × P3**.
 | API-CART-02 | P1 | API | A3 | Fresh cart with product quantity 1; `PUT /carts/{cartId}/product/quantity` with `quantity: 3`; `GET` cart | Update `200`; cart item quantity is 3 |
 | API-CART-03 | P2 | API | A3 | Fresh cart with one product; `DELETE /carts/{cartId}/product/{productId}`; then `DELETE /carts/{cartId}`; then `GET /carts/{cartId}` | Item delete `204` and `cart_items` empty; cart delete `204`; final GET `404 {"message":"Requested item not found"}` |
 | DB-CART-01 | P2 | DB | A3 | Create cart and add product quantity 2 through the API, then query DB | `carts` row exists for the id; `cart_items` has one row with matching `cart_id`, `product_id` and `quantity = 2` |
-| UI-CART-01 | P1 | UI | A4 | Find "Combination Pliers" via search, open it, click `add-to-cart`, open `/checkout` | `nav-cart`/`cart-quantity` badge = 1; `product-title` contains "Combination Pliers"; `product-price`, `line-price`, `cart-total` show $14.15 |
-| UI-CART-02 | P2 | UI | A4 | On `/checkout` with an item, fill `product-quantity` with 2 and press Enter | `cart-quantity` badge = 2; `line-price` and `cart-total` show $28.30 |
+| UI-CART-01 | P1 | UI | A4 | Resolve an in-stock non-rental product via API, open its product page, click `add-to-cart`, open `/checkout` | `nav-cart`/`cart-quantity` badge = 1; `product-title` contains the product name; `product-price`, `line-price`, `cart-total` show that product's price formatted `$x.xx` (see §7 item 8) |
+| UI-CART-02 | P2 | UI | A4 | On `/checkout` with an in-stock product, fill `product-quantity` with 2 and press Enter | `cart-quantity` badge = 2; `line-price` and `cart-total` show 2 × product price |
 
 ### 6.4 Checkout
 
@@ -131,7 +131,7 @@ Priorities: **15 × P1**, **16 × P2**, **1 × P3**.
 | API-CHECKOUT-04 | P2 | API | A3 | `POST /invoices` with a valid payload and no token; then with a throwaway user's token and `cart_id: "doesnotexist"` | No token → `401 {"message":"Unauthorized"}`; unknown cart → `404 {"message":"Requested item not found"}` |
 | DB-CHECKOUT-01 | P1 | DB | A3 | Perform a guest cash-on-delivery checkout via API, then query DB by `invoice_number` | `invoices` row has `user_id IS NULL`, matching `subtotal`/`total`, `status = AWAITING_FULFILLMENT`; `invoice_items` row has product, quantity 2, unit price; `payments` row has `payment_method = cash-on-delivery` and `payment_details_type = App\Models\PaymentCashOnDeliveryDetails`; `payment_cash_on_delivery_details` row matches `payment_details_id` |
 | DB-CHECKOUT-02 | P2 | DB | A3 | Register throwaway user, complete authenticated checkout via API, query DB by `invoice_number` | `invoices.user_id` equals the registered user's id; totals equal `unit_price × quantity`; linked `payments` row exists |
-| UI-CHECKOUT-01 | P2 | UI | A4 | Add product → `/checkout` → `proceed-1` → `Continue as Guest` tab → fill unique guest details → `guest-submit` → `proceed-2-guest`; select country Austria, fill `postal_code` 1010 and `house_number` 1 | After address lookup completes, `street`, `city` and `state` are non-empty; `postal_code` = 1010 and `house_number` = 1 are preserved |
+| UI-CHECKOUT-01 | P2 | UI | A4 | Add an in-stock product → `/checkout` → `proceed-1` → `Continue as Guest` tab → fill unique guest details → `guest-submit` → `proceed-2-guest`; select country Austria, fill `postal_code` 1010 and `house_number` 1 | After address lookup completes, `street`, `city` and `state` are non-empty; `postal_code` = 1010 and `house_number` = 1 are preserved |
 | UI-CHECKOUT-02 | P1 | UI | A4 | Continue from UI-CHECKOUT-01 through `proceed-3`; select `payment-method` `cash-on-delivery`; click `finish`, then click `finish` again | First click shows `payment-success-message` "Payment was successful"; second click creates the order; page shows "Thanks for your order! Your invoice number is INV-…"; `nav-cart` and `cart-quantity` disappear |
 | UI-CHECKOUT-03 | P2 | UI | A4 | Reach the payment step as above, before choosing a payment method | `finish` button is disabled; after selecting `cash-on-delivery` it becomes enabled |
 
@@ -167,6 +167,15 @@ Priorities: **15 × P1**, **16 × P2**, **1 × P3**.
    `docs/environment.md` (deviation 5) for the A7 defect-filing check-in. The API cart
    still returns `200` immediately after order creation; the UI clears its local cart
    badge.
+8. **UI cart/checkout product selection (revised during A4):** the UI disables
+   `add-to-cart` for products with zero/negative stock (observed on Combination Pliers
+   after repeated A3 checkout runs), while the API still allows overselling. UI cart and
+   checkout tests therefore resolve an in-stock non-rental product via
+   `GET /products` at runtime and derive expected price text from that product's catalog
+   price, instead of hard-coding Combination Pliers/$14.15. All steps and assertions are
+   otherwise unchanged. Also, the UI search form did not return results for a 45-character
+   query during exploration (API returned `200` with 0 results); UI-SEARCH-02 uses a
+   shorter unique term.
 
 ## 8. Entry/exit criteria
 
