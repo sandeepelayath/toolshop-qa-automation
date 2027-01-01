@@ -82,6 +82,12 @@ done
 echo "==> Running migrations and seeders"
 compose exec -T laravel-api php artisan migrate:fresh --seed >/dev/null
 
+# migrate:fresh does not clear the file cache in the shared laravel-app-code
+# volume; stale cached brand/category IDs would not match the freshly seeded
+# product IDs.
+echo "==> Clearing application cache"
+compose exec -T laravel-api php artisan cache:clear >/dev/null
+
 echo "==> Waiting for API and UI"
 for _ in $(seq 1 90); do
   if curl -fsS -m 3 "$API_URL/status" >/dev/null 2>&1 && curl -fsS -m 3 -o /dev/null "$UI_URL/"; then

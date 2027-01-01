@@ -31,6 +31,12 @@ Recorded 2027-01-01 while setting up Milestone A1.
    `_docker/cron/Dockerfile` and tags them `local/...:local`.
 3. `DISABLE_LOGGING` is exported as `false` by the start script to silence a compose
    warning; app behaviour is unchanged.
+4. **Re-seeding leaves stale cached brand/category IDs.** The app caches `/brands` and
+   `/categories/tree` in the shared file cache, which survives `migrate:fresh --seed`
+   and container restarts while the `laravel-app-code` volume exists. After a re-seed,
+   cached IDs no longer match the newly seeded `products` rows, so category/brand
+   filters return empty results. `scripts/start_app.sh` now runs
+   `php artisan cache:clear` after seeding, which restores consistent IDs.
 
 Everything else follows the handoff commands:
 
@@ -51,3 +57,41 @@ docker compose -f docker-compose.prod.yml exec -T laravel-api php artisan migrat
 - DB: `users` table contains the seeded customer (`role = user`); `products` has 53 rows.
 - OpenAPI spec: `GET http://localhost:8091/docs?api-docs.json` → OpenAPI `3.2.0`,
   title `Toolshop API`, version `5.0.0`, 57 paths.
+
+## Additional behaviour verified for the test plan (2027-01-01)
+
+- `GET /products` returns 50 non-rental products (`per_page` 9, `last_page` 6); the
+  database has 53 products, of which 3 have `is_rental = 1`. `GET /products?is_rental=true`
+  returns 3. Rentals are excluded unless explicitly requested.
+- Search is case-insensitive: `GET /products/search?q=pliers` and `q=PLIERS` both return
+  4 products; a query with no matches returns `200` with `data: []`, `total: 0`.
+- Category and brand filters require IDs from `/categories/tree` / `/brands` after the
+  cache is cleared (see deviation 4); e.g. the Pliers category filter returns 5 products,
+  brand ForgeFlex Tools returns 40, price range `between=price,10,30` returns 22.
+- Cart creation `POST /carts` returns `201 {"id": ...}`; adding/updating an item returns
+  `200 {"result": "item added or updated"}`; `quantity` below 1 and unknown `product_id`
+  return `422`; deleting an item and deleting the cart return `204`; fetching a deleted
+  or unknown cart returns `404 {"message": "Requested item not found"}`.
+- `POST /invoices/guest` and `POST /invoices` both return **`201`** with the created
+  invoice in the running app, although the OpenAPI document lists only `200` for these
+  operations (documentation discrepancy). Guest invoice has `user_id: null`; authenticated
+  invoice has `user_id` equal to the caller's user id.
+- Billing address validation requires the street/city/state/country/postcode to match an
+  address returned by `GET /postcode-lookup?country=<country>&postcode=<postcode>&house_number=<n>`
+  (using an arbitrary city returns `422` "The billing_country does not match the entered
+  address. The city does not belong to the selected country."). The lookup values appear
+  randomised per request, so tests should use the response from a lookup call they make
+  immediately before checkout.
+- `POST /invoices` without a bearer token returns `401`; with a valid token and unknown
+  `cart_id` returns `404 {"message": "Requested item not found"}`.
+- `POST /payment/check` returns `200 {"message": "Payment was successful"}` for
+  cash-on-delivery, bank-transfer, buy-now-pay-later and gift-card sample details; an
+  invalid credit-card format returns `422`.
+- `POST /users/register` returns `201` with the new user (including `id`). Passwords are
+  checked against a data-leak list, so throwaway test users need a randomly generated
+  strong password. New users can log in and complete an authenticated checkout.
+- Order creation does **not** decrement `products.stock` and does not delete the cart in
+  the current version (observed stock unchanged after invoice; GET cart still `200`).
+  The UI clears its local cart badge after a successful order.
+- Application cache must be cleared after re-seeding for brand/category filters to work
+  (deviation 4).
