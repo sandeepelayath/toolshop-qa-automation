@@ -7,7 +7,8 @@ UI, API and database test framework for [Practice Software Testing](https://prac
 ## Current status
 
 - **A1 — framework skeleton (merged):** one-command app startup at a pinned app commit, config-driven clients/page objects, and one smoke test per layer (API, database, UI).
-- **A2 — test plan (PR open, awaiting owner approval):** 32 prioritized cases across login, product search/filtering, cart and checkout — see [docs/test-plan.md](docs/test-plan.md).
+- **A2 — test plan (merged):** 32 prioritized cases across login, product search/filtering, cart and checkout — see [docs/test-plan.md](docs/test-plan.md).
+- **A3 — API and DB tests (PR open):** 18 new API/DB tests (20 total with A1 smoke) covering login, search/filtering, cart and guest/authenticated checkout, including database persistence checks.
 
 ## Prerequisites
 

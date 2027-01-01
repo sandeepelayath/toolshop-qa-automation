@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 
 from clients.api_client import ApiClient
+from clients.data_factory import register_and_login
 from db.db_client import DbClient
 
 
@@ -28,3 +29,9 @@ def api_client():
 def db_client():
     with DbClient() as client:
         yield client
+
+
+@pytest.fixture
+def throwaway_user(api_client):
+    """A fresh registered and logged-in user owned by the requesting test."""
+    return register_and_login(api_client)
