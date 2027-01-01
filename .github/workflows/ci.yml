@@ -45,6 +45,7 @@ jobs:
           set -o pipefail
           mkdir -p test-results/playwright
           ./scripts/run_tests.sh \
+            -n 4 \
             --alluredir=allure-results \
             --junitxml=test-results/junit.xml \
             --output=test-results/playwright \
