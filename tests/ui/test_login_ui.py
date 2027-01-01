@@ -17,7 +17,7 @@ def test_invalid_login_shows_error(page):
 
     expect(page).to_have_url(re.compile(r"/auth/login$"))
     expect(login_page.error_message).to_be_visible()
-    expect(login_page.error_message).to_have_text("Invalid email or password")
+    expect(login_page.error_message).to_have_text("WRONG MESSAGE")
 
 
 @pytest.mark.ui
