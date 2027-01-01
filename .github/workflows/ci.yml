@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: API, DB and UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PST_APP_DIR: ${{ github.workspace }}/../practice-software-testing
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Create virtualenv and install pinned dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+          .venv/bin/playwright install --with-deps chromium
+
+      - name: Start application under test
+        run: ./scripts/start_app.sh
+
+      - name: Run test suite
+        run: |
+          set -o pipefail
+          mkdir -p test-results/playwright
+          ./scripts/run_tests.sh \
+            --alluredir=allure-results \
+            --junitxml=test-results/junit.xml \
+            --output=test-results/playwright \
+            --tracing=retain-on-failure \
+            --screenshot=only-on-failure \
+            --video=retain-on-failure 2>&1 | tee test-results/pytest.log
+
+      - name: Dump application container logs on failure
+        if: failure()
+        run: ./scripts/dump_logs.sh test-results/app-container.log
+
+      - name: Upload failure artifacts (traces, screenshots, videos, logs)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-artifacts
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Allure raw results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-results
+          path: allure-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Set up Java for Allure CLI
+        if: always() && hashFiles('allure-results/**') != ''
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node for Allure CLI
+        if: always() && hashFiles('allure-results/**') != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install Allure CLI
+        if: always() && hashFiles('allure-results/**') != ''
+        run: npm install --global allure-commandline@2.46.2
+
+      - name: Generate Allure report
+        if: always() && hashFiles('allure-results/**') != ''
+        run: allure generate allure-results --clean -o allure-report
+
+      - name: Upload Allure report
+        if: always() && hashFiles('allure-report/**') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: allure-report/
+          retention-days: 14
