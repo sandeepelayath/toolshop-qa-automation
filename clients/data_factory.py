@@ -102,6 +102,29 @@ def first_product(api_client: ApiClient) -> dict[str, Any]:
     return products[0]
 
 
+def in_stock_product(api_client: ApiClient) -> dict[str, Any]:
+    """Return a non-rental product that can currently be added to the cart in the UI.
+
+    Seeded stock is shared mutable state (orders decrement it asynchronously), so
+    UI tests resolve an in-stock product at runtime instead of hard-coding one.
+    """
+    page = 1
+    while True:
+        response = api_client.get_products({"page": page})
+        if response.status_code != 200:
+            raise RuntimeError(
+                f"Could not fetch products: {response.status_code} {response.text}"
+            )
+        body = response.json()
+        for product in body["data"]:
+            if product.get("in_stock"):
+                return product
+        if page >= body["last_page"]:
+            break
+        page += 1
+    raise RuntimeError("No in-stock non-rental product returned by GET /products")
+
+
 def create_cart(api_client: ApiClient) -> str:
     response = api_client.create_cart()
     if response.status_code != 201:

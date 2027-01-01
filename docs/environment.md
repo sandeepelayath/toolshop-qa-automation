@@ -43,7 +43,9 @@ Recorded 2027-01-01 while setting up Milestone A1.
    order tests therefore leave `products.stock < 0` for the ordered product. The DB
    integrity test asserts product references and `price > 0`, not `stock >= 0`, because
    the latter is not an invariant of this app version. This behaviour needs owner
-   approval before being filed as a defect in A7.
+   approval before being filed as a defect in A7. The UI disables `add-to-cart` when a
+   product is out of stock, so UI cart/checkout tests resolve an in-stock product via
+   `GET /products` at runtime rather than relying on seeded stock.
 
 Everything else follows the handoff commands:
 
