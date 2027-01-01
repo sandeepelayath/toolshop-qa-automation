@@ -37,6 +37,13 @@ Recorded 2027-01-01 while setting up Milestone A1.
    cached IDs no longer match the newly seeded `products` rows, so category/brand
    filters return empty results. `scripts/start_app.sh` now runs
    `php artisan cache:clear` after seeding, which restores consistent IDs.
+5. **Stock can go negative (defect candidate, to raise at A7 check-in).** Stock is
+   decremented asynchronously by the app's cron/queue after invoice creation, and the
+   API accepts cart items and orders for products with zero/negative stock. Repeated
+   order tests therefore leave `products.stock < 0` for the ordered product. The DB
+   integrity test asserts product references and `price > 0`, not `stock >= 0`, because
+   the latter is not an invariant of this app version. This behaviour needs owner
+   approval before being filed as a defect in A7.
 
 Everything else follows the handoff commands:
 
@@ -90,8 +97,13 @@ docker compose -f docker-compose.prod.yml exec -T laravel-api php artisan migrat
 - `POST /users/register` returns `201` with the new user (including `id`). Passwords are
   checked against a data-leak list, so throwaway test users need a randomly generated
   strong password. New users can log in and complete an authenticated checkout.
-- Order creation does **not** decrement `products.stock` and does not delete the cart in
-  the current version (observed stock unchanged after invoice; GET cart still `200`).
+- Order creation decrements `products.stock` **asynchronously** via the cron service
+  (`php artisan invoice:generate` + `queue:work`). Stock is unchanged immediately after
+  the invoice response, then decreases; e.g. Bolt Cutters went 25 → 24 after a qty-1
+  order. The app does **not** block ordering beyond available stock: an out-of-stock
+  product (`stock = 0`) can be added and ordered, and repeated automated checkouts drove
+  Combination Pliers from stock 23 to a negative value. See deviation 5. Immediately
+  after order creation `GET /carts/{id}` still returns `200` (API cart not deleted).
   The UI clears its local cart badge after a successful order.
 - Application cache must be cleared after re-seeding for brand/category filters to work
   (deviation 4).
