@@ -63,6 +63,8 @@ mkdir -p test-results/playwright
 |---|---|---|
 | PR #5 (`milestone/a5-ci`) | **success** — 32 passed | https://github.com/sandeepelayath/toolshop-qa-automation/actions/runs/53127342108 |
 | Closed PR #6 (`test/a5-failing-proof`, deliberately failing UI assertion) | **failure** — 1 failed, 31 passed | https://github.com/sandeepelayath/toolshop-qa-automation/actions/runs/53127983135 |
+| PR #7 (`milestone/a6-flakiness`, 4 workers) | **success** — 32 passed | https://github.com/sandeepelayath/toolshop-qa-automation/actions/runs/53131390234 |
+| PR #24 (`milestone/a7-bugs`, 4 workers) | **success** — 32 passed, 4m8s | https://github.com/sandeepelayath/toolshop-qa-automation/actions/runs/53288653170 |
 
 ## Failing-branch proof (done criterion)
 
