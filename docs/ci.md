@@ -95,7 +95,9 @@ artifacts); subsequent runs passed. To make startup deterministic and diagnosabl
 
 ## Not done in A5
 
-- No GitHub Pages publishing yet: per the handoff, Pages publication happens in A7
-  only after the repository is made public and the owner checks the report contents.
+- No GitHub Pages publishing yet: per the handoff, Pages publication may happen only
+  after the repository is made public and the owner checks the report contents. The
+  repository is public as of A8, but Pages is still not enabled/published; the Allure
+  report is available as a CI run artifact.
 - No dependency/cache optimisation for the Docker image build; the local amd64
   `web`/`cron` images are rebuilt from the pinned source on each run.

@@ -153,6 +153,7 @@ Python 3.12.3, pytest 9.2.0, pytest-xdist 3.9.0, Playwright 1.66.1) against the 
 
 | Measurement | Command | Result |
 |---|---|---|
+| Fresh clone from this README | `git clone` → `./scripts/start_app.sh` → venv/pip/Playwright install → `./scripts/run_tests.sh -v` | **32 passed** in 30.64s (1 worker), verified 2027-01-02 |
 | Full suite (local, 4 workers) | `./scripts/run_tests.sh -q -n 4` | **32 passed** |
 | Full suite (CI, 4 workers) | GitHub Actions on PR #24 | **32 passed**, 4m8s — [run 53288653170](https://github.com/sandeepelayath/toolshop-qa-automation/actions/runs/53288653170) |
 | 10-run flakiness | `FLAKINESS_OUTPUT_DIR=/tmp/opencode/a6_flake2 ./scripts/flakiness.sh 10 4` | **10/10 passed**, total 123.85s, avg **12.38s**, min 11.00s, max 14.15s |
@@ -204,6 +205,9 @@ branch proof are in [docs/ci.md](docs/ci.md).
   requirement). Pages is not enabled on the repository.
 - **Not tested/verified:** admin flows, rental products, social login, TOTP, payment
   gateway errors beyond validation, other browsers/viewports, production deployment.
+- **Dependency warning:** pytest 9 emits a `PytestRemovedIn10Warning` from
+  `pytest-playwright` about session-scoped fixture methods; it is a third-party
+  deprecation warning and does not affect test results.
 
 ## Repository layout
 
