@@ -141,7 +141,7 @@ Priorities: **15 × P1**, **16 × P2**, **1 × P3**.
    **`201`** in the running app, while the OpenAPI document lists only `200`. The plan
    asserts the observed `201` and records the documentation mismatch; it does not weaken
    the status assertion. Owner input welcome on whether to file this as a
-   documentation defect.
+   documentation defect; filed in A7 as issue #22 (see [defects.md](defects.md)).
 2. **Stale cache after re-seeding (fixed in this PR):** re-running `migrate:fresh --seed`
    leaves cached `/brands` and `/categories/tree` IDs from the previous seed, which breaks
    brand/category filters. `scripts/start_app.sh` now runs `php artisan cache:clear` after
@@ -164,7 +164,8 @@ Priorities: **15 × P1**, **16 × P2**, **1 × P3**.
    23 → negative; out-of-stock products can be added and ordered). DB-PRODUCT-01 was
    therefore corrected during A3 to assert referential integrity and `price > 0` rather
    than `stock >= 0`. The overselling behaviour is recorded as a **defect candidate** in
-   `docs/environment.md` (deviation 5) for the A7 defect-filing check-in. The API cart
+   `docs/environment.md` (deviation 5) for the A7 defect-filing check-in; filed in A7
+   as issue #21 (see [defects.md](defects.md)). The API cart
    still returns `200` immediately after order creation; the UI clears its local cart
    badge.
 8. **UI cart/checkout product selection (revised during A4):** the UI disables
@@ -175,7 +176,7 @@ Priorities: **15 × P1**, **16 × P2**, **1 × P3**.
    price, instead of hard-coding Combination Pliers/$14.15. All steps and assertions are
    otherwise unchanged. Also, the UI search form did not return results for a 45-character
    query during exploration (API returned `200` with 0 results); UI-SEARCH-02 uses a
-   shorter unique term.
+   shorter unique term. Filed in A7 as issue #23 (see [defects.md](defects.md)).
 
 ## 8. Entry/exit criteria
 
