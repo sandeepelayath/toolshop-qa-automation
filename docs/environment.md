@@ -19,6 +19,26 @@ Recorded 2027-01-01 while setting up Milestone A1.
 | web (local build) | `local/practice-software-testing-web:local` | image ID `sha256:a8d23b9f8ae34244362eea5fabd297510d9c262d771028e1102f413620b92b0e` |
 | cron (local build) | `local/practice-software-testing-cron:local` | image ID `sha256:6c67ac9263bde7d1d139658cd230b582350e8442b86b92b59e1f9fec8c284ad5` |
 
+## `sprint5-with-bugs` variant (Milestone A7)
+
+Started with `PST_SPRINT=sprint5-with-bugs ./scripts/start_app.sh` against the same
+pinned app commit:
+
+| Service | Image | Digest |
+|---|---|---|
+| laravel-api | `testsmith/practice-software-testing-sprint5-with-bugs-api` | `sha256:20f0de5742ad0f27bf414058b040ee56d4c85016858fef01b53c2de88adf55dd` |
+| angular-ui | `testsmith/practice-software-testing-sprint5-with-bugs-ui` | `sha256:033eb581fdd7466b7ed78f3553cfa93f00867fa010fba281f3a007043919deb4` |
+
+The variant is structurally different from normal `sprint5` (verified against the
+running app and the pinned non-test source/docs): it has no `/carts` API (an item is
+stored in UI `sessionStorage`), uses hash routing (`/#/...`), integer product/user IDs,
+a flat registration schema (`address`, `city`, `country` strings required), a
+26-product catalog, and exposes `stock` instead of `in_stock` on
+`GET /products`. The existing 32-test suite is written for the normal `sprint5`
+baseline; its A7 run against this variant is triaged in [defects.md](defects.md).
+Defects reproduced on this variant and on normal `sprint5` were filed as issues
+#8–#23.
+
 ## Deviations from the handoff document
 
 1. **Host port 3306 is already in use** by a MySQL server on the Windows host (visible
@@ -37,13 +57,13 @@ Recorded 2027-01-01 while setting up Milestone A1.
    cached IDs no longer match the newly seeded `products` rows, so category/brand
    filters return empty results. `scripts/start_app.sh` now runs
    `php artisan cache:clear` after seeding, which restores consistent IDs.
-5. **Stock can go negative (defect candidate, to raise at A7 check-in).** Stock is
+5. **Stock can go negative (filed in A7 as issue #21).** Stock is
    decremented asynchronously by the app's cron/queue after invoice creation, and the
    API accepts cart items and orders for products with zero/negative stock. Repeated
    order tests therefore leave `products.stock < 0` for the ordered product. The DB
    integrity test asserts product references and `price > 0`, not `stock >= 0`, because
-   the latter is not an invariant of this app version. This behaviour needs owner
-   approval before being filed as a defect in A7. The UI disables `add-to-cart` when a
+   the latter is not an invariant of this app version. Owner approved filing this as a
+   defect in A7; see [defects.md](defects.md). The UI disables `add-to-cart` when a
    product is out of stock, so UI cart/checkout tests resolve an in-stock product via
    `GET /products` at runtime rather than relying on seeded stock.
 
@@ -83,8 +103,8 @@ docker compose -f docker-compose.prod.yml exec -T laravel-api php artisan migrat
   or unknown cart returns `404 {"message": "Requested item not found"}`.
 - `POST /invoices/guest` and `POST /invoices` both return **`201`** with the created
   invoice in the running app, although the OpenAPI document lists only `200` for these
-  operations (documentation discrepancy). Guest invoice has `user_id: null`; authenticated
-  invoice has `user_id` equal to the caller's user id.
+  operations (documentation discrepancy, filed in A7 as issue #22). Guest invoice has
+  `user_id: null`; authenticated invoice has `user_id` equal to the caller's user id.
 - Billing address validation requires the street/city/state/country/postcode to match an
   address returned by `GET /postcode-lookup?country=<country>&postcode=<postcode>&house_number=<n>`
   (using an arbitrary city returns `422` "The billing_country does not match the entered
